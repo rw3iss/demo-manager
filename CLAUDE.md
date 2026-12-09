@@ -62,7 +62,7 @@ scripts use the full host (`scripts/_common.sh`: override with `DEMO_SSH_HOST`,
 | Service | `demo-manager.service` (`/etc/systemd/system/`), User `rw3iss` → **`127.0.0.1:4090`** |
 | Self-healing | `Restart=always` + `StartLimitIntervalSec=0`; `demo-manager-healthcheck.timer` (every 2 min) restarts it if `/healthz` stops answering |
 | Env (secrets) | `/etc/demo-manager/demo-manager.env` (root, 0600) — generated once by `setup-server.sh` |
-| Demos on disk | `/var/lib/demo-manager/demos/<slug>/<n>/` |
+| Demos on disk | `/var/lib/demo-manager/demos/<slug>/<n>/` (upload temp files: `/var/lib/demo-manager/.uploads`, not `/tmp`) |
 | Database | Postgres 18 (native), role + db **`demo_manager`**, `127.0.0.1:5432` |
 | nginx vhost | `/etc/nginx/conf.d/demos.ryanweiss.net.conf` (`demos.ryanweiss.net` + `demos.rw3iss.com`) → `proxy_pass 127.0.0.1:4090` |
 | TLS | Let's Encrypt `/etc/letsencrypt/live/demos.ryanweiss.net/` (webroot `/var/www/letsencrypt`, auto-renew via `certbot-renew.timer`) |

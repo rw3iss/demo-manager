@@ -1,4 +1,4 @@
-import { resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 /**
  * Parse a comma-separated origins list. `*` (or empty) means "all".
@@ -30,6 +30,7 @@ function num(raw: string | undefined, fallback: number): number {
 export function configuration() {
   const env = process.env;
   const cwd = process.cwd();
+  const demosRoot = resolve(cwd, env.DEMOS_ROOT ?? './.demos-data');
   return {
     nodeEnv: env.NODE_ENV ?? 'development',
     isProd: env.NODE_ENV === 'production',
@@ -40,7 +41,13 @@ export function configuration() {
     publicBaseUrl: (env.PUBLIC_BASE_URL ?? 'http://localhost:8092').replace(/\/$/, ''),
 
     storage: {
-      demosRoot: resolve(cwd, env.DEMOS_ROOT ?? './.demos-data'),
+      demosRoot,
+      // Multer temp dir for incoming zips. Not under /tmp: systemd-tmpfiles
+      // deletes /tmp entries older than 10 days, and a long-running process
+      // would then fail every upload with ENOENT.
+      uploadTmpDir: env.UPLOAD_TMP_DIR
+        ? resolve(cwd, env.UPLOAD_TMP_DIR)
+        : join(dirname(demosRoot), '.uploads'),
       clientDistPath: resolve(cwd, env.CLIENT_DIST_PATH ?? '../client/dist'),
       managerBasePath: '/' + (env.MANAGER_BASE_PATH ?? '/manage').replace(/^\/+|\/+$/g, ''),
     },

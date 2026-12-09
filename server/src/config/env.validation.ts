@@ -18,6 +18,7 @@ export const envValidationSchema = Joi.object({
   PUBLIC_BASE_URL: Joi.string().uri().default('http://localhost:8092'),
 
   DEMOS_ROOT: Joi.string().default('./.demos-data'),
+  UPLOAD_TMP_DIR: Joi.string().optional(),
   CLIENT_DIST_PATH: Joi.string().default('../client/dist'),
   MANAGER_BASE_PATH: Joi.string().default('/manage'),
 

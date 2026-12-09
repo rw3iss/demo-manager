@@ -11,6 +11,7 @@ dist/
 
 # uploaded demos (local dev storage)
 .demos-data/
+.uploads/
 
 # logs / os
 *.log

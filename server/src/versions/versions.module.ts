@@ -1,6 +1,4 @@
 import { mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -19,7 +17,8 @@ import { VersionsService } from './versions.service';
     MulterModule.registerAsync({
       inject: [AppConfigService],
       useFactory: (config: AppConfigService) => {
-        const dest = join(tmpdir(), 'demo-manager-uploads');
+        // Persistent dir (see configuration.ts uploadTmpDir), not os.tmpdir().
+        const dest = config.uploadTmpDir;
         mkdirSync(dest, { recursive: true });
         return { dest, limits: { fileSize: config.maxUploadBytes } };
       },

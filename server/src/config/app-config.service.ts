@@ -40,6 +40,9 @@ export class AppConfigService {
   get demosRoot(): string {
     return this.cfg.storage.demosRoot;
   }
+  get uploadTmpDir(): string {
+    return this.cfg.storage.uploadTmpDir;
+  }
   get clientDistPath(): string {
     return this.cfg.storage.clientDistPath;
   }

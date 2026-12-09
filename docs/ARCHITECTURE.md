@@ -227,7 +227,10 @@ src/
 
 **Upload flow (`POST /api/v1/projects/:slug/versions`):**
 
-1. Multer streams the multipart file to a temp path on disk (size-limited by `MAX_UPLOAD_MB`).
+1. Multer streams the multipart file to a temp path on disk (size-limited by `MAX_UPLOAD_MB`), in
+   `UPLOAD_TMP_DIR` (default `<parent of DEMOS_ROOT>/.uploads`; prod `/var/lib/demo-manager/.uploads`).
+   Not `/tmp`: systemd-tmpfiles deletes `/tmp` entries older than 10 days, which once made every
+   upload fail with `ENOENT` after the service had run for a while.
 2. `VersionsService` computes the next `number`, asks `StorageService` to extract into the version
    dir (which runs the safety checks + flatten + index detection).
 3. On success: insert the `version` row (size, file_count); if `promote` (default true) set the
