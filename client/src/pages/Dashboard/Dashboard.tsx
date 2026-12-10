@@ -5,14 +5,26 @@ import { useProjects } from '@/hooks/useProjects';
 import { ProjectColumn } from '@/components/ProjectColumn/ProjectColumn';
 import { NewProjectModal } from '@/components/NewProjectModal/NewProjectModal';
 import { Button } from '@/components/ui/Button';
+import { ViewToggle } from '@/components/ViewToggle/ViewToggle';
+import { cx } from '@/lib/cx';
 import { Spinner } from '@/components/ui/Spinner';
 import { navigate, paths } from '@/lib/router';
+
+/** localStorage key for the dashboard's full-width view toggle. */
+const FULL_KEY = 'dm.dashboard.fullView';
 
 export function Dashboard(_props: RoutableProps) {
   const { projects, error, loading, reload } = useProjects();
   const [showNew, setShowNew] = useState(false);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
+  const [full, setFull] = useState(() => localStorage.getItem(FULL_KEY) === '1');
+
+  const toggleFull = () => {
+    const next = !full;
+    setFull(next);
+    localStorage.setItem(FULL_KEY, next ? '1' : '0');
+  };
 
   // Throttle the filter ~100ms after typing stops.
   useEffect(() => {
@@ -33,7 +45,7 @@ export function Dashboard(_props: RoutableProps) {
       : `${projects.length} project${projects.length === 1 ? '' : 's'}`;
 
   return (
-    <div class={styles.page}>
+    <div class={cx(styles.page, full && styles.full)}>
       <div class={styles.header}>
         <div class={styles.headTitle}>
           <h1 class={styles.title}>Demos</h1>
@@ -48,9 +60,12 @@ export function Dashboard(_props: RoutableProps) {
             onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
           />
         )}
-        <Button class={styles.newBtn} variant="primary" onClick={() => setShowNew(true)}>
-          + New project
-        </Button>
+        <div class={styles.actions}>
+          <ViewToggle full={full} onToggle={toggleFull} />
+          <Button variant="primary" onClick={() => setShowNew(true)}>
+            + New project
+          </Button>
+        </div>
       </div>
 
       {loading && <Spinner label="Loading projects" />}

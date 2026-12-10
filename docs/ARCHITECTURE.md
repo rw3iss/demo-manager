@@ -308,9 +308,12 @@ stacked column on mobile.
 
 **Screens**
 
-- **Dashboard** (`/manage`) — a horizontally scrolling row of **project columns**. Each column
-  header shows the name, slug (mono), enabled state, and a "+ version" affordance; below it, the
-  versions list newest-first, the current one badged. "New project" opens a modal. A project that's
+- **Dashboard** (`/manage`) — a **grid of project cards** (4 columns; 3 / 2 / 1 on narrower
+  screens). Each card header shows the name, slug (mono) and enabled state; below it, the versions
+  list newest-first, the current one badged. The list shows 3 rows and scrolls inside the card when
+  there are more. A view toolbar left of "New project" has a **full view** toggle: the page
+  animates from the default 1400px column to the full window width (side padding = top padding);
+  the choice is kept in `localStorage` (`dm.dashboard.fullView`). "New project" opens a modal. A project that's
   disabled is visually dimmed.
 - **Project detail** (`/manage/p/:slug`) — header with name/slug/description, project-level actions
   (open public site, disable/enable, delete). A drag-drop **upload dropzone** at the top. Below, a
