@@ -29,8 +29,8 @@ demos; one nginx vhost fronts the whole thing.
 
 **Non-goals (for now)**
 
-- Authentication / authorization. Routes are public; an auth seam is designed in (§9) so the
-  whole site or individual projects can be gated later.
+- App-level authentication / authorization. Admin paths sit behind nginx Basic Auth (§9); an
+  app auth seam is designed in so individual projects can be gated later.
 - Multi-node / horizontal scale, CDN, build pipelines for demos. Demos are pre-built static
   bundles uploaded as zips.
 - Real-time anything. No websockets, no queues.
@@ -54,7 +54,7 @@ demos; one nginx vhost fronts the whole thing.
                        │  /api/v1/*  → JSON API      │  projects, versions, upload
                        │  /healthz   → health        │
                        │  /manage/*  → admin SPA     │  Preact bundle (static, SPA fallback)
-                       │  /          → 302 /manage   │
+                       │  /          → public page   │
                        │  /<slug>/.. → demo serving  │  static files from DEMOS_ROOT, SPA fallback
                        └─────────────┬───────────────┘
                                      │
@@ -95,7 +95,7 @@ this precedence (most specific first):
 | `/api/v1/**`              | Nest controllers   | JSON API                                           |
 | `/healthz`                | Nest controller    | liveness/readiness                                 |
 | `/manage`, `/manage/**`   | Manager static     | admin SPA, base `/manage/`, fallback `index.html`  |
-| `/` (exact)               | redirect           | `302 → /manage`                                    |
+| `/` (exact)               | Public landing     | `client/dist/public.html` (live-project cards)     |
 | `/<slug>`                 | redirect           | `301 → /<slug>/` (normalize trailing slash)        |
 | `/<slug>/**`              | Demo serving       | the catch-all; runs last                           |
 
@@ -286,8 +286,8 @@ demo rm acme 2                                  # delete a version
 demo rm acme                                    # delete the project
 ```
 
-Config via env: `DEMO_API` (default `https://demos.ryanweiss.net`), optional `DEMO_TOKEN` (forward
-compatible with §9 auth). Output is the API's JSON (pipeable to `jq`); `--quiet` for scripts. The
+Config via env: `DEMO_API` (default `https://demos.ryanweiss.net`); the Basic Auth login comes from
+`~/.netrc` or `DEMO_AUTH=user:password`; optional `DEMO_TOKEN` (forward compatible with §9 auth). Output is the API's JSON (pipeable to `jq`); `--quiet` for scripts. The
 `publish` verb mirrors the UI's upload modal: it can print the computed next version and zip size
 before sending with `--dry-run`.
 
@@ -333,9 +333,24 @@ view state. No heavy state library — this is a small dashboard.
 
 ---
 
-## 9. Auth seam (future, not built)
+## 9. Auth
 
-Designed so we can gate later with minimal churn:
+**Now (nginx Basic Auth).** `deploy/nginx/demos.ryanweiss.net.conf` gates `/manage` and `/api` with
+`auth_basic` (user file `/etc/nginx/demo-manager.htpasswd`, created on the server, never in git;
+`setup-server.sh` warns when it is missing).
+
+| Path | Login |
+|---|---|
+| `/` (public landing), `/manage/assets/`, `/manage/favicon.svg` | no |
+| `GET /api/v1/public/projects` | no |
+| `/<slug>/…` demos, `/healthz` | no |
+| `/manage`, `/manage/**` (other) | yes |
+| `/api/**` (other) | yes |
+
+The public landing is a second Vite entry (`client/public.html` → `src/public.tsx`), so it loads
+none of the admin code; its assets live in the shared `/manage/assets/` folder, hence that exception.
+
+**Later (app auth seam, not built).** Designed so we can move to app-level auth with minimal churn:
 
 - The app already isolates **public serving** (`/<slug>`, `/manage` assets) from the **admin API**
   (`/api/v1`) and **manager app shell**. A future `AuthGuard` wraps `/api/v1/**` and the `/manage`

@@ -40,3 +40,14 @@ export interface ApiErrorShape {
   message: string;
   details?: Record<string, unknown>;
 }
+
+/** Unauthenticated public listing (server/src/projects/views.ts PublicProjectView). */
+export interface PublicProjectView {
+  slug: string;
+  name: string;
+  description: string | null;
+  version: number;
+  versionName: string | null;
+  url: string;
+  updatedAt: number;
+}

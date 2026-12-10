@@ -18,7 +18,8 @@ Live (prod): **https://demos.ryanweiss.net** (alias **https://demos.rw3iss.com**
   |---|---|
   | `https://demos.ryanweiss.net/<slug>/` | **302 →** the current version's `/<slug>/<n>/` URL |
   | `https://demos.ryanweiss.net/<slug>/<n>/` | **version `n`** specifically |
-  | `https://demos.ryanweiss.net/manage` | the **admin dashboard** |
+  | `https://demos.ryanweiss.net/` | **public landing**: a card per live project; each opens its current version in a new tab |
+  | `https://demos.ryanweiss.net/manage` | the **admin dashboard** (Basic Auth) |
 
   The bare project root redirects (302) to the current version's URL rather than
   serving it in place, so each demo has one canonical URL per version (the
@@ -126,7 +127,10 @@ Or push to `main` — `.github/workflows/deploy.yml` runs the same (needs the
 
 ## Notes
 
-- **Auth:** routes are public for now; an auth seam is designed in (see
-  `docs/ARCHITECTURE.md` §9) to gate `/api` + `/manage` and optionally demos.
+- **Auth:** nginx HTTP Basic Auth gates `/manage` and `/api` (htpasswd at
+  `/etc/nginx/demo-manager.htpasswd`, server-only, never in git). Open without a
+  login: `/`, `/manage/assets/`, `GET /api/v1/public/projects`, `/healthz`, and
+  every demo. The CLI reads the login from `~/.netrc` or `DEMO_AUTH=user:pass`.
+  An app-level auth seam is still designed in (`docs/ARCHITECTURE.md` §9).
 - **Money/time conventions:** timestamps are Unix epoch seconds (platform-wide).
 - **Don't hand-edit** generated `dist/`; rebuild from `src/`.

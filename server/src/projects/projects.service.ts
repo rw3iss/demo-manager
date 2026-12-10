@@ -10,7 +10,7 @@ import { isReservedSlug } from '../common/util/reserved-slugs';
 import { parseProjectSettings } from '../entities/project-settings';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
-import { ProjectView, toProjectView } from './views';
+import { ProjectView, PublicProjectView, toProjectView } from './views';
 
 @Injectable()
 export class ProjectsService {
@@ -32,6 +32,24 @@ export class ProjectsService {
       order: { createdAt: 'DESC' },
     });
     return projects.map((p) => toProjectView(p, p.versions ?? [], this.baseUrl));
+  }
+
+  /** Public listing: enabled projects with an enabled current version, newest update first. */
+  async listPublic(): Promise<PublicProjectView[]> {
+    const all = await this.list();
+    return all
+      .map((p) => ({ p, v: p.versions.find((v) => v.isCurrent && v.enabled) }))
+      .filter(({ p, v }) => p.enabled && v)
+      .map(({ p, v }) => ({
+        slug: p.slug,
+        name: p.name,
+        description: p.description,
+        version: v!.number,
+        versionName: v!.name,
+        url: v!.publicPath,
+        updatedAt: v!.createdAt,
+      }))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
   }
 
   async detail(slug: string): Promise<ProjectView> {

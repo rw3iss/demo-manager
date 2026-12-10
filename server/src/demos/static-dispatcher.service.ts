@@ -9,7 +9,7 @@ import { DemoServingService } from './demo-serving.service';
  * Front-of-stack dispatcher (registered as the first Express middleware). It
  * passes API + health requests through to Nest's controllers via `next()`, and
  * handles everything else itself:
- *   `/`            → redirect to the manager
+ *   `/`            → public landing page (enabled projects, current versions)
  *   `/manage/**`   → manager SPA
  *   else `/slug/**`→ public demo serving
  *
@@ -41,9 +41,8 @@ export class StaticDispatcher {
     }
 
     try {
-      if (pathname === '/') {
-        res.redirect(302, `${base}/`);
-        return;
+      if (pathname === '/' || pathname === '/index.html') {
+        return await this.manager.handlePublic(req, res);
       }
       if (pathname === base || pathname.startsWith(`${base}/`)) {
         return await this.manager.handle(req, res);

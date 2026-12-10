@@ -17,7 +17,8 @@ scripts/  deploy.sh (local) · update.sh + setup-server.sh (on host) · demo (CL
 - **Server** runs on Express (platform-express) so it can do multipart upload +
   a static catch-all. Routing: Nest controllers own `/api/v1` + `/healthz`; a
   catch-all Express middleware (registered first, `next()`s those two through)
-  serves `/manage`, the demos, and the `/` → `/manage` redirect. Order matters —
+  serves `/manage`, the demos, and the public landing page at `/` (`client/public.html`,
+  a second Vite entry; data from the unauthenticated `GET /api/v1/public/projects`). Order matters —
   see `server/src/main.ts`.
 - **DB:** Postgres, TypeORM, two entities (`project`, `version`). Migrations live
   in `server/src/database/migrations` and **auto-run on boot** in prod

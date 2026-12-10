@@ -76,7 +76,21 @@ Notes:
   renamed to `index.html`. Zero or multiple html files in the root is rejected
   (`NO_INDEX_HTML`).
 
-## Auth (future)
+## Public listing
 
-Public today. When auth lands, send `Authorization: Bearer <jwt>` (HS256 from
-`@rw3iss/auth-server`); the CLI already forwards `DEMO_TOKEN`.
+`GET /api/v1/public/projects` — **no auth**. Enabled projects whose current
+version is enabled, newest first:
+
+```json
+{ "success": true, "data": [
+  { "slug": "acme", "name": "Acme", "description": null, "version": 3,
+    "versionName": "launch", "url": "/acme/3/", "updatedAt": 1765400000 } ] }
+```
+
+## Auth
+
+nginx HTTP Basic Auth gates every `/api/**` path except `GET /api/v1/public/projects`
+(and `/manage`). Send `-u user:password` (curl), or put the login in `~/.netrc`;
+the CLI uses `~/.netrc` or `DEMO_AUTH=user:password`. A later app-level JWT
+(`Authorization: Bearer`, HS256 from `@rw3iss/auth-server`) is still planned; the
+CLI already forwards `DEMO_TOKEN`.

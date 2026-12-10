@@ -69,3 +69,14 @@ export function toProjectView(project: Project, versions: Version[], baseUrl: st
     versions: sorted.map((v) => toVersionView(v, project.slug, v.id === project.currentVersionId)),
   };
 }
+
+/** What the unauthenticated public listing exposes per project. */
+export interface PublicProjectView {
+  slug: string;
+  name: string;
+  description: string | null;
+  version: number;
+  versionName: string | null;
+  url: string; // `/<slug>/<n>/`
+  updatedAt: number; // current version's createdAt (epoch seconds)
+}

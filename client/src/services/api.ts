@@ -1,4 +1,4 @@
-import type { ApiErrorShape, ProjectView } from './types';
+import type { ApiErrorShape, ProjectView, PublicProjectView } from './types';
 
 const API_BASE = '/api/v1';
 
@@ -51,6 +51,9 @@ export interface PublishOptions {
 
 export const api = {
   listProjects: () => request<ProjectView[]>('/projects'),
+
+  /** Unauthenticated: live projects for the public landing page. */
+  listPublicProjects: () => request<PublicProjectView[]>('/public/projects'),
 
   getProject: (slug: string) => request<ProjectView>(`/projects/${encodeURIComponent(slug)}`),
 

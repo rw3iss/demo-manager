@@ -24,6 +24,18 @@ export class ManagerServingService {
     return this.config.clientDistPath;
   }
 
+  /** The public landing page (`/`): the `public.html` entry of the same bundle. */
+  async handlePublic(req: Request, res: Response): Promise<void> {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return sendErrorPage(res, 405, 'Method not allowed', 'This page is read-only.');
+    }
+    try {
+      return await sendFile(req, res, join(this.dist, 'public.html'), 'no-cache');
+    } catch {
+      return sendErrorPage(res, 500, 'Page unavailable', 'The public page bundle was not found. Build the client.');
+    }
+  }
+
   async handle(req: Request, res: Response): Promise<void> {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return sendErrorPage(res, 405, 'Method not allowed', 'The manager UI is read-only over HTTP.');

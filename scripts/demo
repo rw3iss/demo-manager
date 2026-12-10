@@ -11,16 +11,20 @@
 #   demo disable <slug> <number>               disable a version
 #   demo rm <slug> [number]                    delete a version, or the project
 #
-# Config: DEMO_API (default https://demos.ryanweiss.net), DEMO_TOKEN (optional,
-# forwarded as a Bearer token for when auth lands).
+# Config: DEMO_API (default https://demos.ryanweiss.net). The API is behind
+# nginx Basic Auth: put the login in ~/.netrc (`machine demos.ryanweiss.net
+# login USER password PASS`, chmod 600) or set DEMO_AUTH=user:password.
+# DEMO_TOKEN (optional) is forwarded as a Bearer token for a future app auth.
 set -euo pipefail
 
 API="${DEMO_API:-https://demos.ryanweiss.net}/api/v1"
-AUTH=(); [ -n "${DEMO_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer ${DEMO_TOKEN}")
+AUTH=(--netrc-optional)
+[ -n "${DEMO_AUTH:-}" ] && AUTH=(-u "${DEMO_AUTH}")
+[ -n "${DEMO_TOKEN:-}" ] && AUTH+=(-H "Authorization: Bearer ${DEMO_TOKEN}")
 pretty() { if command -v jq >/dev/null 2>&1; then jq .; else cat; fi; }
 die() { echo "demo: $*" >&2; exit 1; }
 
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 cmd="${1:-}"; shift || true
 case "$cmd" in

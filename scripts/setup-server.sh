@@ -74,6 +74,12 @@ NGX
 fi
 
 # 5) nginx vhost.
+# /manage + /api use Basic Auth from this file (kept off git). Without it nginx
+# answers 500 on those paths, so say so loudly.
+if ! sudo test -s /etc/nginx/demo-manager.htpasswd; then
+  echo "WARN: /etc/nginx/demo-manager.htpasswd is missing — /manage and /api will fail." >&2
+  echo "      Create it: printf 'USER:%s\\n' \"\$(openssl passwd -apr1)\" | sudo tee /etc/nginx/demo-manager.htpasswd" >&2
+fi
 if ! sudo cmp -s "$APP_DIR/deploy/nginx/$DOMAIN.conf" "$VHOST"; then
   sudo install -m 644 "$APP_DIR/deploy/nginx/$DOMAIN.conf" "$VHOST"
   sudo nginx -t -q && sudo systemctl reload nginx
