@@ -66,6 +66,7 @@ export function NewProjectModal({ open, onClose, onCreated }: Props) {
 
   return (
     <Modal
+      persistent
       open={open}
       title="New project"
       onClose={close}

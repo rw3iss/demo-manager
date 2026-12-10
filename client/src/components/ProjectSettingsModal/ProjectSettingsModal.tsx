@@ -69,6 +69,7 @@ export function ProjectSettingsModal({ project, projectBusy, onClose, onSaved, o
 
   return (
     <Modal
+      persistent
       open
       title="Project settings"
       onClose={() => !submitting && onClose()}
